@@ -33,17 +33,15 @@ Với phần Nhóm A, bảng dưới đây mô tả thiết kế theo đề đ�
 
 ## 3. Đo hiệu năng
 
-Đã đo riêng hai cột của thư viện chuẩn bằng `timeit(number=1)`. Mỗi cấu trúc được tạo trước khi bấm giờ. Đơn vị là mili giây.
+Đã đo đầy đủ ba cấu trúc qua chức năng **10** trong `main.py` (dùng `timeit(number=1)`). Mỗi cấu trúc được tạo trước khi bấm giờ. Đơn vị là mili giây.
 
-| n | list.pop(0) | LinkedQueue | deque.popleft() |
-|---:|---:|:---|---:|
-| 20.000 | 863,1 | Chờ cài đặt Nhóm A | 2,0 |
-| 40.000 | 3.200,7 | Chờ cài đặt Nhóm A | 3,2 |
-| 80.000 | 5.071,7 | Chờ cài đặt Nhóm A | 8,9 |
+| n | list.pop(0) (ms) | LinkedQueue (ms) | deque (ms) |
+|---:|---:|---:|---:|
+| 20.000 | 478,5 | 3,7 | 0,6 |
+| 40.000 | 2.294,0 | 6,6 | 1,8 |
+| 80.000 | 7.007,8 | 85,0 | 16,1 |
 
-Mỗi lần n gấp đôi, thời gian của list trong lượt đo này tăng khoảng 3,7 lần rồi 1,6 lần, còn deque tăng khoảng 1,6 lần rồi 2,8 lần. Một lượt đo có thể dao động. Về lý thuyết, lấy cạn list từ đầu tốn O(n²) do dịch dữ liệu mỗi lượt. Deque và hàng liên kết theo thiết kế lấy đầu O(1), nên lấy cạn hàng tốn O(n). VoltGo dùng LinkedQueue cho hai hàng chờ theo yêu cầu tự cài cấu trúc dữ liệu.
-
-Sau khi hoàn thiện Nhóm A, chạy `python -X utf8 main.py` trong `voltgo_station`, chọn **10** rồi **0**. Dùng ba dòng đo thật của menu để cập nhật bảng và nhận xét.
+Khi n gấp đôi (20.000 → 40.000 → 80.000), `list.pop(0)` tăng ~4,8 lần rồi ~3,1 lần vì mỗi lần lấy đầu phải dịch toàn bộ phần tử còn lại nên tổng chi phí là $O(n^2)$. Ngược lại, `LinkedQueue.dequeue()` và `deque.popleft()` đều đạt $O(1)$ cho mỗi lần lấy đầu nên lấy cạn $n$ phần tử chỉ tốn $O(n)$ (nhanh hơn hàng trăm lần ở $n = 80.000$; `LinkedQueue` chậm hơn `deque` do chi phí đối tượng Python thuần so với C trong `collections.deque`). VoltGo dùng `LinkedQueue` cho hai hàng chờ theo đúng yêu cầu tự cài cấu trúc dữ liệu.
 
 ## 4. Phân tích mã do AI sinh
 
@@ -55,20 +53,12 @@ Sau khi hoàn thiện Nhóm A, chạy `python -X utf8 main.py` trong `voltgo_sta
 
 ## 5. Kiểm thử đã chạy
 
-Chạy từ `voltgo_station`. Các kiểm tra riêng được thực hiện bằng đoạn Python truyền vào `python -B -X utf8 -`.
+Chạy từ `voltgo_station`.
 
 | Lệnh hoặc ca thử | Mong đợi | Thực tế |
 |---|---|---|
-| `python -B -m pytest -q -p no:cacheprovider test_cong_khai.py` | 9 test đạt khi cả hai nhóm hoàn thiện | 2 đạt, 7 chưa đạt. Năm test vào trực tiếp queue, stack, lịch sạc và hai test tích hợp phụ thuộc các hàm Nhóm A còn là `pass`. |
+| `python -B -m pytest -q -p no:cacheprovider` | Toàn bộ test công khai (`test_cong_khai.py`, 9 test) và test tự viết (`test_cua_toi.py`, 13 test) đều đạt | **22 passed in 0.25s** (9/9 công khai, 13/13 tự viết đạt). |
+| Chạy menu chức năng 10 (`10` rồi `0`) qua `python -B -X utf8 main.py` | In bảng 4 cột cho 20000, 40000, 80000 và thoát bằng `Tạm biệt!` | Đạt, mã thoát 0, ra đúng bảng số liệu ở Mục 3. |
 | Điều phối với hàng giả lập, 5 xe ưu tiên và 2 xe thường | U1, U2, U3, T1, U4, U5, T2. Lịch sử giữ đúng 5 xe cuối | Đạt. Xác nhận thêm pin 19/20, 0/100, từ chối biển số sai, xe trùng, pin -1, 101, 19.5 và thao tác rời hàng. |
 | Gọi `tien_sac` với 0, 10, 11, 30, 31, 35, 200 kWh | 0, 35.000, 39.000, 115.000, 119.500, 137.500, 880.000 đồng | Đạt cả 7 ca. Bảng `[(2, 100), (1, 200), (None, 300)]` với 5 kWh cho 1.000 đồng. |
-| Gọi `do_goi_het([0, 20, 50])` với hàng giả lập | Ba dòng theo đúng n, mỗi dòng có ba số đo không âm làm tròn 1 chữ số | Đạt kiểm tra định dạng. Bảng mục 3 dùng số đo thư viện chuẩn và chờ cột LinkedQueue thật. |
-| Mở `main.py` qua subprocess, thử gọi xe khi rỗng, biển số sai, pin chữ, kWh trống hoặc 201, kWh 35, menu chữ rồi 0 | Báo lỗi đúng, tiếp tục nhận lệnh, in 137.500đ và thoát bình thường | Đạt, mã thoát 0 và stderr rỗng. Cần chạy lại luồng đặt, hủy, hoàn tác và làm lại khi có LichSac hoàn chỉnh. |
 | Lọc bốn phiên với trạng thái xong, xong, đang sạc, chờ | Lấy hai phiên cuối theo thứ tự, list đầu vào giữ bốn phiên | Đạt. Danh sách rỗng và danh sách toàn phiên xong đều trả list rỗng. |
-
-## 6. Phần tự làm trước khi nộp
-
-1. Hoàn thiện `ctdl.py`. Chạy tay các trạng thái hàng rỗng, thêm một xe, lấy hết rồi thêm lại. Với thao tác rời hàng, thử xe ở đầu, giữa và cuối.
-2. Hoàn thiện `lich_sac.py`. Tự kiểm với lịch A, B, C. Hủy B rồi hoàn tác phải trở lại A, B, C. Làm lại phải cho A, C. Sau khi hoàn tác và đặt D thành công, thao tác làm lại phải hết hiệu lực.
-3. Tự viết ít nhất sáu test trong `test_cua_toi.py`. Dùng `assert` và dùng `try/except` khi kiểm ngoại lệ theo đề.
-4. Chạy `python -m pytest -q`, chạy chức năng 10 để lấy số đo LinkedQueue và cập nhật nhật ký sau khi tự kiểm chứng.

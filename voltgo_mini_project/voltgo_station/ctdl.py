@@ -39,23 +39,45 @@ class LinkedQueue:
 
     def enqueue(self, value):
         """Thêm value vào cuối hàng, O(1)."""
-        # HOAN_THIEN
-        pass
+        node = Node(value)
+        if self.tail is None:
+            self.head = node
+        else:
+            self.tail.next = node
+        self.tail = node
+        self._size += 1
 
     def dequeue(self):
         """Lấy và trả về giá trị ở đầu hàng, O(1). Rỗng báo IndexError("hàng đợi rỗng")."""
-        # HOAN_THIEN
-        pass
+        value = self.peek()
+        self.head = self.head.next
+        if self.head is None:
+            self.tail = None
+        self._size -= 1
+        return value
 
     def size(self):
         """Số phần tử, O(1)."""
-        # HOAN_THIEN
-        pass
+        return self._size
 
     def roi_hang(self, value):
         """Bỏ node đầu tiên có giá trị value, trả True; không có thì trả False, hàng giữ nguyên."""
-        # HOAN_THIEN
-        pass
+        previous = None
+        current = self.head
+        while current is not None and current.value != value:
+            previous = current
+            current = current.next
+
+        if current is None:
+            return False
+        if previous is None:
+            self.dequeue()
+        else:
+            previous.next = current.next
+            if current is self.tail:
+                self.tail = previous
+            self._size -= 1
+        return True
 
 
 class LinkedStack:
@@ -71,25 +93,27 @@ class LinkedStack:
 
     def push(self, value):
         """Đặt value lên đỉnh, O(1)."""
-        # HOAN_THIEN
-        pass
+        self.head = Node(value, self.head)
+        self._size += 1
 
     def pop(self):
         """Lấy và trả về giá trị ở đỉnh, O(1). Rỗng báo IndexError("ngăn xếp rỗng")."""
-        # HOAN_THIEN
-        pass
+        value = self.peek()
+        self.head = self.head.next
+        self._size -= 1
+        return value
 
     def peek(self):
         """Giá trị ở đỉnh, không lấy ra. Rỗng báo IndexError("ngăn xếp rỗng")."""
-        # HOAN_THIEN
-        pass
+        if self.head is None:
+            raise IndexError("ngăn xếp rỗng")
+        return self.head.value
 
     def size(self):
         """Số phần tử, O(1)."""
-        # HOAN_THIEN
-        pass
+        return self._size
 
     def clear(self):
         """Bỏ hết phần tử, O(1)."""
-        # HOAN_THIEN
-        pass
+        self.head = None
+        self._size = 0
